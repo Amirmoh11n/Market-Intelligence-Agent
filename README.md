@@ -7,6 +7,9 @@ Market Intelligence Agent receives product search requests through Telegram, und
 <img width="1357" height="431" alt="image" src="https://github.com/user-attachments/assets/4ba27a1f-6387-40c4-9fe4-f231870bcf92" />
 
 
+Test:
+<img width="569" height="543" alt="image" src="https://github.com/user-attachments/assets/8b927dd1-7528-470d-9605-5cb1bdc321e7" />
+
 
 ## 🚀 Features
 
