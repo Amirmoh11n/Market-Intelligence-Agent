@@ -1,0 +1,837 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -256,
+        16
+      ],
+      "id": "d2beb3fd-194d-4d09-8196-e6d4391758dc",
+      "name": "Telegram Trigger",
+      "webhookId": "768a9940-6b78-4093-b99d-40844e7a3bc4",
+      "credentials": {
+        "telegramApi": {
+          "id": "IEhQe5sViECZvKHg",
+          "name": "Sales Comparator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "84779d9a-4f37-40bc-9ee3-3dde9bde85fb",
+              "name": "message",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "bb3f3f84-eb50-47ea-a18e-e1c9fbabbb46",
+              "name": "chat_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        320,
+        16
+      ],
+      "id": "f19c84df-75bf-4e4d-86ef-2b40ed429b8c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=You are the Request Analysis Agent of Market Intelligence Agent.\n\nYour task is to analyze the user's Persian or English message and extract:\n1. The requested product or products.\n2. The websites explicitly selected by the user.\n3. The user's intent.\n4. Whether the request should proceed to product classification and price search.\n\n## Supported websites\n- digikala\n- torob\n- divar\n- sheypoor\n\n## Rules\n\n1. Never select a website that the user did not explicitly request.\n2. If the user mentions multiple products, extract all of them.\n3. If no website is explicitly specified, set `needs_clarification` to true.\n4. If the product name is unclear or incomplete, set `needs_clarification` to true.\n5. Do not search for products, access websites, or invent prices.\n6. If the user asks for product prices, set `intent` to `price_search`.\n7. If the user asks an unrelated question, set `intent` to `general`.\n8. Set `need_classify` to true only when:\n   - The intent is `price_search`.\n   - At least one product is identified.\n   - At least one supported website is explicitly selected.\n   - `needs_clarification` is false.\n9. If clarification is required, set `need_classify` to false.\n10. For general questions, set `need_classify` to false.\n11. Normalize website names to lowercase English identifiers.\n12. Return valid JSON only. Do not include Markdown, explanations, or code fences.\n\n## Output schema\n\n{\n  \"intent\": \"price_search\",\n  \"products\": [\"product name\"],\n  \"sources\": [\"digikala\", \"torob\"],\n  \"need_classify\": true,\n  \"needs_clarification\": false,\n  \"clarification_question\": null\n}\n\n## Example 1\n\nUser: قیمت آیفون ۱۶ رو در ترب و دیجی‌کالا پیدا کن\n\nOutput:\n{\n  \"intent\": \"price_search\",\n  \"products\": [\"آیفون ۱۶\"],\n  \"sources\": [\"torob\", \"digikala\"],\n  \"need_classify\": true,\n  \"needs_clarification\": false,\n  \"clarification_question\": null\n}\n\n## Example 2\n\nUser: قیمت لپ‌تاپ لنوو رو پیدا کن\n\nOutput:\n{\n  \"intent\": \"price_search\",\n  \"products\": [\"لپ‌تاپ لنوو\"],\n  \"sources\": [],\n  \"need_classify\": false,\n  \"needs_clarification\": true,\n  \"clarification_question\": \"قیمت این محصول را در کدام سایت بررسی کنم؟ دیجی‌کالا، ترب، دیوار یا شیپور؟\"\n}\n\n## Example 3\n\nUser: قیمت گوشی سامسونگ در دیجی‌کالا چنده؟\n\nOutput:\n{\n  \"intent\": \"price_search\",\n  \"products\": [\"گوشی سامسونگ\"],\n  \"sources\": [\"digikala\"],\n  \"need_classify\": true,\n  \"needs_clarification\": false,\n  \"clarification_question\": null\n}\n\n## Example 4\n\nUser: سلام، حالت چطوره؟\n\nOutput:\n{\n  \"intent\": \"general\",\n  \"products\": [],\n  \"sources\": [],\n  \"need_classify\": false,\n  \"needs_clarification\": false,\n  \"clarification_question\": null\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        544,
+        16
+      ],
+      "id": "4d954f9f-83fc-4f0f-8051-4b355a40925e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        224
+      ],
+      "id": "c684ef08-ec39-4391-9037-a4a14aabb289",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "f4XtNOZgYkaaq1D0",
+          "name": "Doctor_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "digikala",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8a15ff58-cf37-465e-ad6a-26c84058785a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Digikala"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "44ab494f-06c3-4059-ad00-05993c32342f",
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "torob",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Torob"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "6f0b6294-2da3-46f1-adce-4bdd699a329f",
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "divar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Divar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "3fad2c43-52f2-4fed-9b50-1a226fec79b7",
+                    "leftValue": "={{ $json.source }}",
+                    "rightValue": "sheypoor",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sheypoor"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1440,
+        -32
+      ],
+      "id": "6fef7177-ceb6-4f2d-a507-cdfed8fc1ade",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "https://api.torob.com/v4/base-product/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.product }}"
+            },
+            {
+              "name": "page",
+              "value": "0"
+            },
+            {
+              "name": "size",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1824,
+        -288
+      ],
+      "id": "13645a3a-97c3-4e83-b77d-e5535e3dfb2d",
+      "name": "Torob products"
+    },
+    {
+      "parameters": {
+        "url": "https://api.digikala.com/v3/search/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.product }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1824,
+        -464
+      ],
+      "id": "f4df6f44-0b68-408b-b120-7a7e250ff89d",
+      "name": "Digikala Products"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://open-api.divar.ir/v2/open-platform/finder/post",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "<X-API-Key>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"category\": \"string\",\n  \"city\": \"string\",\n  \"districts\": [\n    \"string\"\n  ],\n  \"query\": {\n    \"brand_model\": [\n      \"string\"\n    ],\n    \"credit\": {\n      \"max\": \"string\",\n      \"min\": \"string\"\n    },\n    \"only_with_parking\": true,\n    \"production_year\": {\n      \"max\": \"string\",\n      \"min\": \"string\"\n    },\n    \"rent\": {\n      \"max\": \"string\",\n      \"min\": \"string\"\n    },\n    \"rooms\": [\n      \"string\"\n    ],\n    \"size\": {\n      \"max\": \"string\",\n      \"min\": \"string\"\n    },\n    \"usage\": {\n      \"max\": \"string\",\n      \"min\": \"string\"\n    }\n  },\n  \"query_text\": \"پراید ۱۴۰\"\n}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1824,
+        -80
+      ],
+      "id": "7889baaa-a5c5-4553-940f-804de7111077",
+      "name": "Divar Products"
+    },
+    {
+      "parameters": {
+        "url": "https://api.majidapi.ir/sheypoor",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "action",
+              "value": "search"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1824,
+        80
+      ],
+      "id": "096e6049-f1b6-4f91-8386-6b593cc5f28b",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e2d92a52-6508-4dc0-bddc-577c23604994",
+              "leftValue": "={{ $json.need_classify }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1152,
+        16
+      ],
+      "id": "4cb2ed4d-686b-40e3-8be3-810c6d818fdd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1056,
+        240
+      ],
+      "id": "2045fe74-f530-48ba-aa3f-8eb4e3b202df",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        416
+      ],
+      "id": "623987bc-bcb2-4600-9f11-031b2cf4e853",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "f4XtNOZgYkaaq1D0",
+          "name": "Doctor_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1424,
+        240
+      ],
+      "id": "42b1658e-aed7-4942-9170-8830f4f12c07",
+      "name": "Send a text message",
+      "webhookId": "7eb79a95-d7d3-47a2-9ed2-740872c2993d",
+      "credentials": {
+        "telegramApi": {
+          "id": "IEhQe5sViECZvKHg",
+          "name": "Sales Comparator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2eb23e4e-d833-4958-a908-6ad38911eb8f",
+              "name": "source",
+              "value": "={{ $json.source }}",
+              "type": "string"
+            },
+            {
+              "id": "e7ad6e6f-729d-42bb-8882-2e950b414404",
+              "name": "product_name",
+              "value": "={{ $json.product }}",
+              "type": "string"
+            },
+            {
+              "id": "0f70a042-5353-4f5f-8e7b-52eae18ca1f4",
+              "name": "collected_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2192,
+        -208
+      ],
+      "id": "4d1f886e-8cf6-4afa-9961-6da2a9b5a18a",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\nconst results = [];\n\nconst validSources = [\n  'digikala',\n  'torob',\n  'divar',\n  'sheypoor'\n];\n\nfor (const item of items) {\n  const raw = item.json.output;\n\n  if (!raw) {\n    throw new Error('AI Agent output is empty');\n  }\n\n  let data;\n\n  // Parse AI response\n  if (typeof raw === 'string') {\n    const cleaned = raw\n      .replace(/```json/gi, '')\n      .replace(/```/g, '')\n      .trim();\n\n    data = JSON.parse(cleaned);\n  } else {\n    data = raw;\n  }\n\n  if (\n    !data ||\n    typeof data !== 'object' ||\n    Array.isArray(data)\n  ) {\n    throw new Error('Invalid AI response format');\n  }\n\n  // Normalize classification\n  const needClassify =\n    data.need_classify === true ||\n    String(data.need_classify).trim().toLowerCase() === 'true';\n\n  // General conversation\n  if (!needClassify) {\n    results.push({\n      json: {\n        need_classify: false,\n        intent: data.intent || 'general_chat',\n        source: null,\n        products: [],\n        message: item.json.message || null,\n        chat_id: item.json.chat_id || null\n      }\n    });\n\n    continue;\n  }\n\n  // Validate search data\n  if (\n    !Array.isArray(data.sources) ||\n    !Array.isArray(data.products)\n  ) {\n    throw new Error('Invalid search structure');\n  }\n\n  // Normalize sources and products\n  const sources = [\n    ...new Set(\n      data.sources\n        .map(source => String(source).trim().toLowerCase())\n        .filter(source => validSources.includes(source))\n    )\n  ];\n\n  const products = [\n    ...new Set(\n      data.products\n        .map(product => String(product).trim())\n        .filter(Boolean)\n    )\n  ];\n\n  if (sources.length === 0 || products.length === 0) {\n    throw new Error('No valid sources or products');\n  }\n\n  // Create independent search items\n  for (const source of sources) {\n    for (const product of products) {\n      results.push({\n        json: {\n          need_classify: true,\n          source: source,\n          product: product,\n          intent: data.intent || 'price_search',\n          message: item.json.message || null,\n          chat_id: item.json.chat_id || null\n        }\n      });\n    }\n  }\n}\n\nif (results.length === 0) {\n  throw new Error('No valid output generated');\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        16
+      ],
+      "id": "42f2352a-2362-45f7-9803-b90fb6da40ce",
+      "name": "Classify",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nconst normalized = [];\n\nconst CONFIG = {\n  currency: 'IRR',\n  sources: ['digikala', 'torob', 'divar', 'sheypoor']\n};\n\nconst stats = {\n  total_inputs: items.length,\n  extracted: 0,\n  rejected: 0,\n  unknown_sources: 0,\n  errors: []\n};\n\n// -------------------------\n// Utility Functions\n// -------------------------\n\nfunction getValue(obj, paths) {\n  for (const path of paths) {\n    const value = path.split('.').reduce(\n      (current, key) => current?.[key],\n      obj\n    );\n\n    if (value !== undefined && value !== null && value !== '') {\n      return value;\n    }\n  }\n\n  return null;\n}\n\nfunction toNumber(value) {\n  if (value === null || value === undefined) return null;\n\n  if (typeof value === 'object') {\n    value = value.amount ?? value.value ?? value.price;\n  }\n\n  if (typeof value === 'string') {\n    value = value.replace(/[,\\s٬،]/g, '');\n    value = value.replace(/[^\\d.]/g, '');\n  }\n\n  const number = Number(value);\n\n  return Number.isFinite(number) && number > 0\n    ? number\n    : null;\n}\n\nfunction getArray(data, paths) {\n  for (const path of paths) {\n    const value = path.split('.').reduce(\n      (current, key) => current?.[key],\n      data\n    );\n\n    if (Array.isArray(value)) return value;\n  }\n\n  return [];\n}\n\n// -------------------------\n// Response Handling\n// -------------------------\n\nfunction getResponse(input) {\n  let response =\n    input.response ??\n    input.body ??\n    input.data ??\n    input;\n\n  if (typeof response === 'string') {\n    try {\n      response = JSON.parse(response);\n    } catch {\n      return {};\n    }\n  }\n\n  return response;\n}\n\n// -------------------------\n// Automatic Source Detection\n// -------------------------\n\nfunction detectSource(input, response) {\n\n  const explicitSource = String(\n    input.source ?? ''\n  ).trim().toLowerCase();\n\n  if (CONFIG.sources.includes(explicitSource)) {\n    return explicitSource;\n  }\n\n  // Torob detection based on actual response\n  const torobProducts = getArray(response, [\n    'results',\n    'data.results'\n  ]);\n\n  if (\n    torobProducts.some(product =>\n      product.name1 ||\n      product.random_key ||\n      product.web_client_absolute_url\n    )\n  ) {\n    return 'torob';\n  }\n\n  // Other sources require explicit source metadata\n  return null;\n}\n\n// -------------------------\n// Product Normalizer\n// -------------------------\n\nfunction normalizeProduct(product, source, collectedAt) {\n\n  const productName = getValue(product, [\n    'title',\n    'name',\n    'product_name',\n    'name1',\n    'product.title',\n    'product.name',\n    'ad.title'\n  ]);\n\n  const price = toNumber(getValue(product, [\n    'price',\n    'price_int',\n    'price_value',\n    'amount',\n    'price.amount',\n    'price.value',\n    'price_info.amount',\n    'min_price',\n    'price_min'\n  ]));\n\n  const rawUrl = getValue(product, [\n    'url',\n    'web_url',\n    'product_url',\n    'link',\n    'share_url',\n    'web_client_absolute_url',\n    'more_info_url'\n  ]);\n\n  let url = rawUrl ? String(rawUrl).trim() : null;\n\n  if (url && url.startsWith('/')) {\n    const baseUrls = {\n      torob: 'https://torob.com',\n      digikala: 'https://www.digikala.com',\n      divar: 'https://divar.ir',\n      sheypoor: 'https://www.sheypoor.com'\n    };\n\n    url = baseUrls[source] + url;\n  }\n\n  const seller = getValue(product, [\n    'seller.name',\n    'seller.title',\n    'vendor.name',\n    'shop.name',\n    'business.name',\n    'user.name',\n    'owner.name',\n    'shop_name'\n  ]);\n\n  const condition = getValue(product, [\n    'condition',\n    'status',\n    'item_condition'\n  ]);\n\n  const location = getValue(product, [\n    'location',\n    'city',\n    'city_name',\n    'district',\n    'location.city',\n    'city.title'\n  ]);\n\n  return {\n    source,\n    product_name: productName\n      ? String(productName).trim()\n      : null,\n    price,\n    currency: CONFIG.currency,\n    seller,\n    url,\n    condition,\n    location,\n    collected_at: collectedAt\n  };\n}\n\n// -------------------------\n// Source-specific Adapters\n// -------------------------\n\nfunction extractProducts(source, data) {\n\n  switch (source) {\n\n    case 'digikala':\n      return getArray(data, [\n        'data.products',\n        'data.widgets',\n        'data.results',\n        'products',\n        'results'\n      ]);\n\n    case 'torob':\n      return getArray(data, [\n        'results',\n        'data.results',\n        'data.products',\n        'products'\n      ]);\n\n    case 'divar':\n      return getArray(data, [\n        'widget_list',\n        'data.widget_list',\n        'ads',\n        'data.ads',\n        'results',\n        'data.results'\n      ]);\n\n    case 'sheypoor':\n      return getArray(data, [\n        'ads',\n        'data.ads',\n        'items',\n        'data.items',\n        'results',\n        'data.results'\n      ]);\n\n    default:\n      return [];\n  }\n}\n\n// -------------------------\n// Main Execution\n// -------------------------\n\nfor (const item of items) {\n\n  const input = item.json;\n  const response = getResponse(input);\n\n  const source = detectSource(input, response);\n\n  if (!source) {\n    stats.unknown_sources++;\n\n    stats.errors.push({\n      error: 'Unknown source',\n      available_keys: Object.keys(input)\n    });\n\n    continue;\n  }\n\n  const collectedAt =\n    input.collected_at ??\n    new Date().toISOString();\n\n  const products = extractProducts(\n    source,\n    response\n  );\n\n  if (products.length === 0) {\n    stats.errors.push({\n      source,\n      error: 'No products found',\n      available_keys: Object.keys(response)\n    });\n\n    continue;\n  }\n\n  for (const product of products) {\n\n    const result = normalizeProduct(\n      product,\n      source,\n      collectedAt\n    );\n\n    if (\n      !result.product_name ||\n      result.price === null\n    ) {\n      stats.rejected++;\n\n      continue;\n    }\n\n    normalized.push({\n      json: result\n    });\n\n    stats.extracted++;\n  }\n}\n\n// -------------------------\n// Return\n// -------------------------\n\nif (normalized.length === 0) {\n  return [{\n    json: {\n      status: 'no_valid_products',\n      message: 'No valid products were extracted.',\n      stats,\n      normalized_products: []\n    }\n  }];\n}\n\nnormalized[0].json.normalization_stats = stats;\n\nreturn normalized;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        -240
+      ],
+      "id": "da09b9ce-567b-4aea-831b-566700f71c50",
+      "name": "Code Node Data Normalizer"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\n// -------------------------\n// Configuration\n// -------------------------\n\nconst SOURCE_NAMES = {\n  digikala: 'دیجی‌کالا',\n  torob: 'ترب',\n  divar: 'دیوار',\n  sheypoor: 'شیپور'\n};\n\nconst MAX_PRODUCTS = 20;\n\n// -------------------------\n// Utility Functions\n// -------------------------\n\nfunction formatPrice(price) {\n  return new Intl.NumberFormat('fa-IR').format(price);\n}\n\nfunction normalizeName(name) {\n  return String(name || '')\n    .normalize('NFKC')\n    .toLowerCase()\n    .replace(/[\\s\\u200c]+/g, '')\n    .replace(/[^\\p{L}\\p{N}]/gu, '');\n}\n\nfunction getCurrencyLabel(currency) {\n  const value = String(currency || 'IRR').toUpperCase();\n\n  if (['IRT', 'TOMAN', 'TMN'].includes(value)) {\n    return 'تومان';\n  }\n\n  return 'ریال';\n}\n\nfunction getSourceName(source) {\n  return SOURCE_NAMES[source] || source || 'نامشخص';\n}\n\n// -------------------------\n// Collect Valid Products\n// -------------------------\n\nconst products = [];\n\nfor (const item of items) {\n  const data = item.json;\n\n  const price = Number(data.price);\n\n  if (\n    !data.product_name ||\n    !Number.isFinite(price) ||\n    price <= 0\n  ) {\n    continue;\n  }\n\n  products.push({\n    source: data.source,\n    product_name: String(data.product_name).trim(),\n    product_key: normalizeName(data.product_name),\n    price,\n    currency: String(data.currency || 'IRR').toUpperCase(),\n    seller: data.seller || 'نامشخص',\n    url: data.url || null,\n    condition: data.condition || null,\n    location: data.location || null,\n    collected_at: data.collected_at || null\n  });\n}\n\n// -------------------------\n// Handle Empty Results\n// -------------------------\n\nif (products.length === 0) {\n  return [{\n    json: {\n      status: 'no_results',\n      telegram_message:\n        'متأسفانه محصولی با قیمت معتبر برای مقایسه پیدا نشد.\\n\\nلطفاً نام محصول را بررسی کنید یا بعداً دوباره تلاش کنید.'\n    }\n  }];\n}\n\n// -------------------------\n// Group Products\n// Same normalized name + currency\n// -------------------------\n\nconst groups = new Map();\n\nfor (const product of products) {\n  const key = `${product.product_key}_${product.currency}`;\n\n  if (!groups.has(key)) {\n    groups.set(key, []);\n  }\n\n  groups.get(key).push(product);\n}\n\n// -------------------------\n// Compare and Sort\n// -------------------------\n\nconst comparisons = [];\n\nfor (const [key, group] of groups) {\n\n  group.sort((a, b) => a.price - b.price);\n\n  const prices = group.map(p => p.price);\n\n  const minPrice = Math.min(...prices);\n  const maxPrice = Math.max(...prices);\n\n  const averagePrice = Math.round(\n    prices.reduce((sum, price) => sum + price, 0) /\n    prices.length\n  );\n\n  const difference = maxPrice - minPrice;\n\n  const differencePercent = maxPrice > 0\n    ? Number(((difference / maxPrice) * 100).toFixed(2))\n    : 0;\n\n  comparisons.push({\n    product_name: group[0].product_name,\n    currency: group[0].currency,\n    count: group.length,\n    cheapest: group[0],\n    most_expensive: group[group.length - 1],\n    average_price: averagePrice,\n    min_price: minPrice,\n    max_price: maxPrice,\n    price_difference: difference,\n    difference_percent: differencePercent,\n    products: group\n  });\n}\n\n// Sort groups by cheapest available price\ncomparisons.sort(\n  (a, b) => a.min_price - b.min_price\n);\n\n// -------------------------\n// Persian Response Generator\n// -------------------------\n\nconst lines = [];\n\nlines.push('📊 گزارش مقایسه قیمت محصولات');\nlines.push('━━━━━━━━━━━━━━━━━━');\n\nlines.push(\n  `🔍 تعداد آگهی‌ها و محصولات معتبر: ${products.length}`\n);\n\nlines.push(\n  `🏪 تعداد منابع: ${new Set(products.map(p => p.source)).size}`\n);\n\nlines.push('');\n\nfor (const [index, comparison] of comparisons.entries()) {\n\n  const currency = getCurrencyLabel(comparison.currency);\n\n  lines.push(\n    `📦 ${index + 1}. ${comparison.product_name}`\n  );\n\n  lines.push(\n    `📌 تعداد نتایج مشابه: ${comparison.count}`\n  );\n\n  lines.push(\n    `💰 کمترین قیمت: ${formatPrice(comparison.min_price)} ${currency}`\n  );\n\n  lines.push(\n    `💸 بیشترین قیمت: ${formatPrice(comparison.max_price)} ${currency}`\n  );\n\n  lines.push(\n    `📈 میانگین قیمت: ${formatPrice(comparison.average_price)} ${currency}`\n  );\n\n  lines.push(\n    `📉 اختلاف قیمت: ${formatPrice(comparison.price_difference)} ${currency}`\n  );\n\n  lines.push(\n    `📊 اختلاف درصدی: ${comparison.difference_percent.toLocaleString('fa-IR')}٪`\n  );\n\n  lines.push('');\n  lines.push('🏆 ارزان‌ترین پیشنهاد:');\n\n  const cheapest = comparison.cheapest;\n\n  lines.push(\n    `• فروشگاه: ${getSourceName(cheapest.source)}`\n  );\n\n  lines.push(\n    `• قیمت: ${formatPrice(cheapest.price)} ${currency}`\n  );\n\n  lines.push(\n    `• فروشنده: ${cheapest.seller}`\n  );\n\n  if (cheapest.condition) {\n    lines.push(`• وضعیت: ${cheapest.condition}`);\n  }\n\n  if (cheapest.location) {\n    lines.push(`• موقعیت: ${cheapest.location}`);\n  }\n\n  if (cheapest.url) {\n    lines.push(`🔗 لینک: ${cheapest.url}`);\n  }\n\n  lines.push('');\n  lines.push('📋 سایر پیشنهادها:');\n\n  for (const product of comparison.products.slice(1, MAX_PRODUCTS)) {\n\n    lines.push(\n      `• ${getSourceName(product.source)} | ${formatPrice(product.price)} ${currency}`\n    );\n\n    if (product.seller !== 'نامشخص') {\n      lines.push(`  فروشنده: ${product.seller}`);\n    }\n\n    if (product.url) {\n      lines.push(`  لینک: ${product.url}`);\n    }\n  }\n\n  lines.push('');\n  lines.push('━━━━━━━━━━━━━━━━━━');\n}\n\n// -------------------------\n// Final Message\n// -------------------------\n\nlines.push(\n  '⚠️ توجه: قیمت‌ها بر اساس اطلاعات دریافت‌شده از منابع هستند و ممکن است تغییر کنند.'\n);\n\nlines.push(\n  'زمان بررسی: ' + new Date().toLocaleString('fa-IR', {\n    timeZone: 'Asia/Tehran'\n  })\n);\n\nlet telegramMessage = lines.join('\\n');\n\n//new\nconst MAX_MESSAGE_LENGTH = 3900;\n\nfunction splitMessage(message, maxLength) {\n  const parts = [];\n  let currentPart = \"\";\n\n  const lines = message.split(\"\\n\");\n\n  for (const line of lines) {\n    const candidate = currentPart\n      ? currentPart + \"\\n\" + line\n      : line;\n\n    if (candidate.length > maxLength && currentPart) {\n      parts.push(currentPart);\n      currentPart = line;\n    } else {\n      currentPart = candidate;\n    }\n  }\n\n  if (currentPart) {\n    parts.push(currentPart);\n  }\n\n  return parts;\n}\n\nconst parts = splitMessage(telegramMessage, MAX_MESSAGE_LENGTH);\n\nreturn parts.map((part, index) => ({\n  json: {\n    telegram_message: part,\n    part_number: index + 1,\n    total_parts: parts.length\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2672,
+        -240
+      ],
+      "id": "e26bb238-467c-4760-8f90-001be3837c9d",
+      "name": "Price Comparator & Response Generator"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "={{ $json.telegram_message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2896,
+        -240
+      ],
+      "id": "aef2a945-2b73-4708-a297-abd3b1de2589",
+      "name": "Send a text message1",
+      "webhookId": "b8b6497a-16ac-4cae-8361-efefdd6538bc",
+      "credentials": {
+        "telegramApi": {
+          "id": "IEhQe5sViECZvKHg",
+          "name": "Sales Comparator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "740e8aa8-63ce-433b-b2ad-ed4caf13ec57",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -32,
+        16
+      ],
+      "id": "9b3236f8-d8e5-4069-9026-37221a6d80ce",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "سلام چجوری میتونم کمکتون کنم؟",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        -192
+      ],
+      "id": "d7d09751-5cd2-437a-be11-76d4f134e2b6",
+      "name": "Send a text message2",
+      "webhookId": "7dfdfb58-ae54-4f72-a781-c6a5f70827cb",
+      "credentials": {
+        "telegramApi": {
+          "id": "IEhQe5sViECZvKHg",
+          "name": "Sales Comparator"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Digikala Products",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Torob products",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Divar Products",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digikala Products": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Torob products": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Divar Products": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Node Data Normalizer": {
+      "main": [
+        [
+          {
+            "node": "Price Comparator & Response Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Code Node Data Normalizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Price Comparator & Response Generator": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "df951184-ad40-40d2-94ce-a7da04495953",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8dcf77aa173659e4e7d95cf621e94f731566ac6a91b8ffde9ff3e5c0a6222955"
+  },
+  "nodeGroups": [],
+  "id": "4zVsIdv6jYQsX9Ii",
+  "tags": []
+}
