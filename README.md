@@ -4,6 +4,10 @@ An automated AI-powered product price comparison system built with **n8n**, **Go
 
 Market Intelligence Agent receives product search requests through Telegram, understands user intent using an AI agent, retrieves product information from multiple Iranian marketplaces, normalizes the collected data, and generates structured price comparison reports.
 
+<img width="1357" height="431" alt="image" src="https://github.com/user-attachments/assets/4ba27a1f-6387-40c4-9fe4-f231870bcf92" />
+
+
+
 ## 🚀 Features
 
 - **AI-Powered Request Analysis:** Uses Google Gemini to understand Persian and English user messages.
